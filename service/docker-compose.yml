@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  # The Node.js application service
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      # Pass the MongoDB connection URI as an environment variable
+      # The database service name 'db' is used as the hostname.
+      MONGODB_URI: "mongodb://db:27017/my_database"
+    depends_on:
+      - db
+    # Set restart policy to always restart the container if it fails
+    restart: always
+
+  # The MongoDB database service
+  db:
+    image: mongo:6
+    ports:
+      - "27017:27017"
+    volumes:
+      # Use a named volume to persist the data outside the container
+      - mongodb_data:/data/db
+    restart: always
+
+# Define the named volume
+volumes:
+  mongodb_data:

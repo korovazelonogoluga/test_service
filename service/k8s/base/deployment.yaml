@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: full-stack-app
+spec:
+  replicas: 1 # This will be overridden in overlays
+  selector:
+    matchLabels:
+      app: full-stack-app
+  template:
+    metadata:
+      labels:
+        app: full-stack-app
+    spec:
+      containers:
+      - name: full-stack-app
+        image: your-docker-hub-username/full-stack-app:latest # Replace with your image
+        ports:
+        - containerPort: 3000
+        env:
+        # Reference the Kubernetes secret for the MongoDB connection URI
+        - name: MONGODB_URI
+          valueFrom:
+            secretKeyRef:
+              name: db-credentials
+              key: mongo_uri
+        resources:
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+          requests:
+            memory: "64Mi"
+            cpu: "250m"
